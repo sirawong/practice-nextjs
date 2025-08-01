@@ -101,14 +101,34 @@ async function seedRevenue() {
   return insertedRevenue;
 }
 
+export async function DELETE() {
+  try {
+    // TRUNCATE เป็นคำสั่งที่รวดเร็วในการลบข้อมูลทั้งหมดออกจากตาราง
+    // RESTART IDENTITY จะรีเซ็ตค่า auto-incrementing (ถ้ามี)
+    // CASCADE จะช่วยให้ลบข้อมูลได้แม้ตารางจะมีความสัมพันธ์กัน (Foreign Key)
+    await sql`TRUNCATE TABLE users, customers, invoices, revenue RESTART IDENTITY CASCADE`;
+
+    return Response.json({ message: 'All data cleared successfully.' });
+  } catch (error) {
+    return Response.json({ error }, { status: 500 });
+  }
+}
+
 export async function GET() {
   try {
-    const result = await sql.begin((sql) => [
-      seedUsers(),
-      seedCustomers(),
-      seedInvoices(),
-      seedRevenue(),
-    ]);
+    // const result = await sql.begin((sql) => [
+    //   seedUsers(),
+    //   seedCustomers(),
+    //   seedInvoices(),
+    //   seedRevenue(),
+    // ]);
+
+    // await seedUsers();
+    // await seedCustomers();
+    // await seedInvoices();
+    // await seedRevenue();
+
+    // await DELETE();
 
     return Response.json({ message: 'Database seeded successfully' });
   } catch (error) {
